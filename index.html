@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mi granja</title>
+<meta name="claude:search" content="Aplicación de administración de granja familiar en español. Registra vacas, cerdos y otros animales, cuenta gallinas y huevos por día, anota gastos e ingresos, organiza horarios diarios y tiene una guía con fichas de cerdos y vacas con buscador. Los datos se guardan en el propio teléfono. Colores verde pasto y amarillo huevo.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Administración de la granja familiar: animales, gallinas, dinero, horarios y guía. Funciona sin internet.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi granja">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#EEF2E8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14190F" media="(prefers-color-scheme: dark)">
+<style>
+:root{--bg:#EEF2E8;--card:#fff;--ink:#1D2A1B;--mut:#5B6B58;--pri:#2E5A32;--onpri:#fff;--acc:#E8B93C;--line:#D3DBC9;--bad:#A33B2B;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14190F;--card:#1E2519;--ink:#E9EFE2;--mut:#A3B09C;--pri:#7FBF84;--onpri:#14190F;--line:#2D3727;--bad:#E08572;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14190F;--card:#1E2519;--ink:#E9EFE2;--mut:#A3B09C;--pri:#7FBF84;--onpri:#14190F;--line:#2D3727;--bad:#E08572;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;margin:0 0 12px}
+h1{font-size:28px}h2{font-size:20px;margin-top:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grow{flex:1;min-width:0}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:0 0 8px}
+textarea{min-height:90px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--pri);background:transparent;color:var(--pri);padding:10px 14px;min-height:44px}
+button.p{background:var(--pri);color:var(--onpri)}
+button.d{border-color:var(--bad);color:var(--bad);min-height:36px;padding:6px 10px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.mut{color:var(--mut);font-size:14px}
+.big{font-family:Georgia,serif;font-size:64px;line-height:1;color:var(--ink)}
+.egg{background:var(--acc);color:#2a2000;border-radius:16px;padding:18px;margin-bottom:12px}
+.egg .big{color:#2a2000}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid .card{margin:0}
+.num{font-family:Georgia,serif;font-size:28px}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.pos{color:var(--pri)}.neg{color:var(--bad)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;border-radius:0;color:var(--mut);padding:10px 2px;font-size:13px;min-height:56px}
+nav button[aria-current="true"]{color:var(--pri);font-weight:700;box-shadow:inset 0 3px 0 var(--acc)}
+.ficha summary{cursor:pointer;font-weight:600;padding:6px 0}
+.ficha ul{margin:6px 0 4px 18px;padding:0}
+.chk{width:26px;height:26px;margin:0;accent-color:var(--pri)}
+.done{text-decoration:line-through;color:var(--mut)}
+button{touch-action:manipulation}
+.aviso{background:var(--acc);color:#2a2000;padding:12px 16px;font-size:14px;line-height:1.4}
+.aviso[hidden]{display:none}
+.aviso.err{background:var(--bad);color:#fff}
+</style>
+</head>
+<body>
+<div id="aviso" class="aviso" role="status" hidden></div>
+<div id="err" class="aviso err" role="alert" hidden></div>
+<main id="v"></main>
+<nav id="nav"></nav>
+<script>
+var K='granja-v1',S={};
+try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
+S=Object.assign({animales:[],gallinas:0,huevos:{},mov:[],tareas:[],hechas:{},persistente:false},S);
+var tab='inicio',pend=null,q='';
+var instalada=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
+var esIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function save(){
+  try{localStorage.setItem(K,JSON.stringify(S))}
+  catch(e){var el=$('err');if(el){el.textContent='No se pudo guardar en este teléfono. Genera un respaldo.';el.hidden=false}}
+}
+function hoy(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function $(i){return document.getElementById(i)}
+function money(n){return '$'+Number(n).toLocaleString('es',{maximumFractionDigits:2})}
+var TABS=[['inicio','Inicio'],['animales','Animales'],['gallinas','Gallinas'],['dinero','Dinero'],['horarios','Horarios'],['guia','Guía']];
+function go(t){tab=t;pend=null;render();window.scrollTo(0,0)}
+function del(arr,i){var k=arr+i;if(pend!==k){pend=k;render();return}pend=null;S[arr].splice(i,1);save();render()}
+function delBtn(arr,i){return '<button class="d" onclick="del(\''+arr+'\','+i+')">'+(pend===arr+i?'¿Seguro?':'Quitar')+'</button>'}
+
+function vInicio(){
+  var h=S.huevos[hoy()]||0,m=hoy().slice(0,7),bal=0;
+  S.mov.forEach(function(x){if(x.f.slice(0,7)===m)bal+=x.t==='i'?x.m:-x.m});
+  var pe=S.tareas.filter(function(t){return !(S.hechas[hoy()]||{})[t.id]}).length;
+  return '<h1>Mi granja</h1><div class="egg"><div class="mut" style="color:#2a2000">Huevos hoy</div><div class="big">'+h+'</div></div>'+
+  '<div class="grid"><div class="card"><div class="mut">Gallinas</div><div class="num">'+S.gallinas+'</div></div>'+
+  '<div class="card"><div class="mut">Animales anotados</div><div class="num">'+S.animales.length+'</div></div>'+
+  '<div class="card"><div class="mut">Balance del mes</div><div class="num '+(bal<0?'neg':'pos')+'">'+money(bal)+'</div></div>'+
+  '<div class="card"><div class="mut">Tareas pendientes hoy</div><div class="num">'+pe+'</div></div></div>'+
+  '<h2>Respaldo</h2><div class="card"><p class="mut" style="margin-top:0">Los datos viven solo en este teléfono. Genera el respaldo, guarda el texto (por ejemplo en una nota) y pégalo aquí para restaurarlo.</p>'+
+  '<textarea id="bk" placeholder="Aquí aparece o se pega el respaldo"></textarea><div class="row"><button class="p" onclick="expo()">Compartir respaldo</button><button onclick="impo()">Restaurar</button></div><div id="bm" class="mut" role="status"></div><div id="pm" class="mut" style="margin-top:6px">'+persistTxt()+'</div></div>'
+}
+function persistTxt(){
+  if(!instalada)return '';
+  return S.persistente?'Almacenamiento protegido por el sistema.':'Almacenamiento sin protección: mantén un respaldo.';
+}
+function expo(){
+  var t=JSON.stringify(S),ta=$('bk'),msg=$('bm');
+  if(ta)ta.value=t;
+  if(navigator.share){
+    navigator.share({title:'Respaldo Mi granja',text:t})
+      .then(function(){msg.textContent='Respaldo compartido.'})
+      .catch(function(e){if(e&&e.name==='AbortError')return;copiar(t,msg)});
+  }else copiar(t,msg);
+}
+function copiar(t,msg){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t)
+      .then(function(){msg.textContent='Respaldo copiado al portapapeles.'})
+      .catch(function(){copiarLegacy(t,msg)});
+  }else copiarLegacy(t,msg);
+}
+function copiarLegacy(t,msg){
+  var ta=$('bk');if(!ta)return;
+  ta.value=t;ta.focus();ta.select();
+  var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+  msg.textContent=ok?'Respaldo copiado al portapapeles.':'Respaldo generado. Copia el texto de la caja.';
+}
+function impo(){var t=$('bk').value.trim();try{var o=JSON.parse(t);if(!o||typeof o!=='object'||!Array.isArray(o.animales))throw 0;S=Object.assign({animales:[],gallinas:0,huevos:{},mov:[],tareas:[],hechas:{}},o);save();render();$('bm').textContent='Datos restaurados.'}catch(e){$('bm').textContent='Ese texto no es un respaldo válido.'}}
+
+function vAnimales(){
+  var l=S.animales.map(function(a,i){return '<div class="item"><div><b>'+esc(a.n)+'</b> <span class="mut">'+esc(a.e)+(a.c>1?' · '+a.c+' animales':'')+'</span>'+(a.o?'<div class="mut">'+esc(a.o)+'</div>':'')+'</div>'+delBtn('animales',i)+'</div>'}).join('')||'<p class="mut">Aún no hay animales. Agrega el primero arriba.</p>';
+  return '<h1>Animales</h1><div class="card"><select id="ae"><option>Vaca</option><option>Cerdo</option><option>Otro</option></select><input id="an" placeholder="Nombre, arete o lote"><input id="ac" type="number" min="1" value="1" inputmode="numeric" aria-label="Cantidad"><input id="ao" placeholder="Nota (vacuna, parto esperado…)"><button class="p" onclick="addA()">Agregar animal</button></div><div class="card">'+l+'</div>'
+}
+function addA(){var n=$('an').value.trim();if(!n){$('an').focus();return}S.animales.push({e:$('ae').value,n:n,c:Math.max(1,parseInt($('ac').value)||1),o:$('ao').value.trim()});save();render()}
+
+function vGallinas(){
+  var h=S.huevos[hoy()]||0,ks=Object.keys(S.huevos).sort().reverse().slice(0,7);
+  return '<h1>Gallinas</h1><div class="card"><div class="mut">Gallinas</div><div class="row"><button onclick="gal(-1)" aria-label="Quitar una gallina">−</button><div class="big grow" style="text-align:center">'+S.gallinas+'</div><button class="p" onclick="gal(1)" aria-label="Agregar una gallina">+</button></div></div>'+
+  '<div class="egg"><div style="color:#2a2000">Huevos de hoy</div><div class="row"><button onclick="hue(-1)" style="color:#2a2000;border-color:#2a2000" aria-label="Quitar un huevo">−</button><div class="big grow" style="text-align:center">'+h+'</div><button onclick="hue(1)" style="background:#2a2000;color:#fff;border-color:#2a2000" aria-label="Sumar un huevo">+</button></div></div>'+
+  '<h2>Últimos días</h2><div class="card">'+(ks.map(function(k){return '<div class="item"><span>'+k+'</span><b>'+S.huevos[k]+' huevos</b></div>'}).join('')||'<p class="mut">Todavía no hay registros.</p>')+'</div>'
+}
+function gal(d){S.gallinas=Math.max(0,S.gallinas+d);save();render()}
+function hue(d){var k=hoy();S.huevos[k]=Math.max(0,(S.huevos[k]||0)+d);save();render()}
+
+function vDinero(){
+  var i=0,g=0;S.mov.forEach(function(x){if(x.t==='i')i+=x.m;else g+=x.m});
+  var ord=S.mov.map(function(x,j){return{x:x,j:j}}).sort(function(a,b){return a.x.f<b.x.f?1:-1});
+  var l=ord.map(function(o){var x=o.x;return '<div class="item"><div><b>'+esc(x.c)+'</b><div class="mut">'+x.f+'</div></div><div class="row"><b class="'+(x.t==='i'?'pos':'neg')+'">'+(x.t==='i'?'+':'−')+money(x.m)+'</b>'+delBtn('mov',o.j)+'</div></div>'}).join('')||'<p class="mut">Sin movimientos todavía.</p>';
+  return '<h1>Dinero</h1><div class="grid"><div class="card"><div class="mut">Ingresos</div><div class="num pos">'+money(i)+'</div></div><div class="card"><div class="mut">Gastos</div><div class="num neg">'+money(g)+'</div></div></div>'+
+  '<h2>Nuevo movimiento</h2><div class="card"><select id="mt"><option value="g">Gasto</option><option value="i">Ingreso</option></select><input id="mc" placeholder="Concepto (alimento, venta de cerdo…)"><input id="mm" type="number" min="0" step="any" inputmode="decimal" placeholder="Monto"><button class="p" onclick="addM()">Guardar movimiento</button></div><div class="card">'+l+'</div>'
+}
+function addM(){var c=$('mc').value.trim(),m=parseFloat($('mm').value);if(!c||!(m>0)){(c?$('mm'):$('mc')).focus();return}S.mov.push({t:$('mt').value,c:c,m:m,f:hoy()});save();render()}
+
+function vHorarios(){
+  var hc=S.hechas[hoy()]||{},ord=S.tareas.slice().sort(function(a,b){return a.h<b.h?-1:1});
+  var l=ord.map(function(t){var i=S.tareas.indexOf(t),d=!!hc[t.id];return '<div class="item"><label class="row grow" style="flex-wrap:nowrap"><input class="chk" type="checkbox" '+(d?'checked ':'')+'onchange="tog('+t.id+')"><span class="'+(d?'done':'')+'"><b>'+esc(t.h)+'</b> '+esc(t.x)+'</span></label>'+delBtn('tareas',i)+'</div>'}).join('')||'<p class="mut">Agrega las tareas que se repiten cada día.</p>';
+  return '<h1>Horarios</h1><div class="card"><input id="th" type="time" value="06:00" aria-label="Hora"><input id="tx" placeholder="Tarea (ordeño, dar de comer…)"><button class="p" onclick="addT()">Agregar tarea diaria</button></div><div class="card"><div class="mut" style="margin-bottom:6px">Hoy · se reinicia cada día</div>'+l+'</div>'
+}
+function addT(){var x=$('tx').value.trim();if(!x){$('tx').focus();return}S.tareas.push({id:Date.now(),h:$('th').value||'00:00',x:x});save();render()}
+function tog(id){var k=hoy();S.hechas[k]=S.hechas[k]||{};S.hechas[k][id]=!S.hechas[k][id];save();render()}
+
+var FICHAS=[
+['Cerdos','Alimentación',['Agua limpia siempre disponible.','La ración cambia según la etapa: lechón, crecimiento, engorde, cerda gestante o lactante.','Cambia el alimento de forma gradual, mezclando el nuevo con el anterior durante varios días.']],
+['Cerdos','Gestación y parto',['La gestación dura unos 114 días (tres meses, tres semanas y tres días).','Prepara un sitio limpio y tranquilo para la cerda unos días antes del parto.','Los lechones deben mamar calostro lo antes posible.']],
+['Cerdos','Señales de alerta',['No come, está decaído o aislado.','Diarrea, tos fuerte, fiebre o respiración agitada.','Cojera o heridas. Ante cualquiera de estas señales, consulta a un veterinario.']],
+['Vacas','Gestación y parto',['La gestación dura unos 283 días (alrededor de nueve meses).','El celo se repite más o menos cada 21 días.','El ternero debe tomar calostro en las primeras horas de vida.']],
+['Vacas','Alimentación y agua',['Pasto o forraje de buena calidad y agua limpia todo el día.','Las vacas en producción necesitan más alimento y agua.','Sal mineral a disposición, según la zona.']],
+['Vacas','Señales de alerta',['Baja la leche de golpe o la ubre está caliente, dura o dolorida.','No rumia, no come o tiene diarrea.','Cojera, fiebre o dificultad en el parto. Llama a un veterinario.']],
+['Gallinas','Cuidados básicos',['Agua fresca y alimento todos los días.','Nidos limpios y secos; recoge los huevos a diario.','Un gallinero seco y ventilado, protegido de depredadores.']],
+['Cultivos','Registro básico',['Anota fecha de siembra, parcela y semilla.','Anota riego, abonos y fecha de cosecha para comparar cada ciclo.']]
+];
+function vGuia(){
+  var s=q.toLowerCase(),r=FICHAS.filter(function(f){return !s||(f[0]+' '+f[1]+' '+f[2].join(' ')).toLowerCase().indexOf(s)>-1});
+  var l=r.map(function(f){return '<details class="card ficha"'+(s?' open':'')+'><summary>'+esc(f[0])+': '+esc(f[1])+'</summary><ul>'+f[2].map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></details>'}).join('')||'<p class="mut">No hay fichas con esa palabra.</p>';
+  return '<h1>Guía</h1><input id="qs" type="search" placeholder="Buscar: parto, diarrea, agua…" value="'+esc(q)+'" oninput="q=this.value;lg()"><div id="gl">'+l+'</div><p class="mut">Son datos generales. Las vacunas y los tratamientos dependen de la zona: consulta a un veterinario.</p>'
+}
+function lg(){var p=document.activeElement===$('qs');var pos=p?$('qs').selectionStart:0;render();if(p){var e=$('qs');e.focus();e.setSelectionRange(pos,pos)}}
+
+function render(){
+  var vs={inicio:vInicio,animales:vAnimales,gallinas:vGallinas,dinero:vDinero,horarios:vHorarios,guia:vGuia};
+  $('v').innerHTML=vs[tab]();
+  $('nav').innerHTML=TABS.map(function(t){return '<button onclick="go(\''+t[0]+'\')"'+(t[0]===tab?' aria-current="true"':'')+'>'+t[1]+'</button>'}).join('');
+}
+function pintarAviso(){
+  var a=$('aviso');
+  if(esIOS&&!instalada){
+    a.innerHTML='<b>Para que no se borren tus datos:</b> toca <b>Compartir</b> → <b>Agregar a pantalla de inicio</b> y abre la app desde el ícono. Lo que anotes aquí en Safari no pasa a la app.';
+    a.hidden=false;
+  }else a.hidden=true;
+}
+function pedirPersistencia(){
+  if(!navigator.storage||!navigator.storage.persist)return;
+  navigator.storage.persisted().then(function(p){
+    if(p){S.persistente=true;save()}
+    else return navigator.storage.persist().then(function(ok){S.persistente=!!ok;save()});
+  }).then(function(){var pm=$('pm');if(pm)pm.textContent=persistTxt()}).catch(function(){});
+}
+if(instalada&&navigator.storage&&navigator.storage.persist){
+  document.addEventListener('pointerdown',function(){pedirPersistencia()},{once:true,passive:true});
+}
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){})});
+}
+pintarAviso();
+render();
+</script>
+</body>
+</html>
