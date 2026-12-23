@@ -8,52 +8,103 @@
 <meta name="description" content="Administración de la granja familiar: animales, gallinas, dinero, horarios y guía. Funciona sin internet.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
+<link rel="preload" href="fonts/bitter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mi granja">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#EEF2E8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#14190F" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F5EFE1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161A12" media="(prefers-color-scheme: dark)">
 <style>
-:root{--bg:#EEF2E8;--card:#fff;--ink:#1D2A1B;--mut:#5B6B58;--pri:#2E5A32;--onpri:#fff;--acc:#E8B93C;--line:#D3DBC9;--bad:#A33B2B;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14190F;--card:#1E2519;--ink:#E9EFE2;--mut:#A3B09C;--pri:#7FBF84;--onpri:#14190F;--line:#2D3727;--bad:#E08572;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#14190F;--card:#1E2519;--ink:#E9EFE2;--mut:#A3B09C;--pri:#7FBF84;--onpri:#14190F;--line:#2D3727;--bad:#E08572;color-scheme:dark}
+@font-face{font-family:'Bitter';font-style:normal;font-weight:400 800;font-display:swap;src:url('fonts/bitter-latin.woff2') format('woff2')}
+:root{--bg:#F5EFE1;--card:#FFFDF7;--field:#FBF7EC;--ink:#22271A;--mut:#68664F;--pri:#2F5A34;--pri-soft:#E3EBDD;--onpri:#FFFDF7;--acc:#F2C14E;--acc-ink:#2A2000;--line:#DDD3BC;--bad:#A8402B;--shadow:0 1px 2px rgba(34,39,26,.05),0 12px 26px -16px rgba(34,39,26,.22);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161A12;--card:#1F2519;--field:#171C12;--ink:#EFEADA;--mut:#AFAD98;--pri:#93C28F;--pri-soft:#28321F;--onpri:#0F140C;--acc:#E8B93C;--acc-ink:#2A2000;--line:#333B2B;--bad:#E58C75;--shadow:0 1px 2px rgba(0,0,0,.35),0 14px 30px -18px rgba(0,0,0,.7);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161A12;--card:#1F2519;--field:#171C12;--ink:#EFEADA;--mut:#AFAD98;--pri:#93C28F;--pri-soft:#28321F;--onpri:#0F140C;--acc:#E8B93C;--acc-ink:#2A2000;--line:#333B2B;--bad:#E58C75;--shadow:0 1px 2px rgba(0,0,0,.35),0 14px 30px -18px rgba(0,0,0,.7);color-scheme:dark}
 *{box-sizing:border-box}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
-main{max-width:560px;margin:0 auto;padding:16px}
-h1,h2{font-family:Georgia,"Times New Roman",serif;margin:0 0 12px}
-h1{font-size:28px}h2{font-size:20px;margin-top:22px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:100px;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+::selection{background:var(--acc);color:var(--acc-ink)}
+main{max-width:560px;margin:0 auto;padding:18px 16px 8px}
+h1,h2,.num,.big,.lval,.amt,.egg-num,.tval{font-family:'Bitter',Georgia,'Times New Roman',serif}
+h1{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:0}
+h2{font-size:19px;font-weight:700;letter-spacing:-.01em;margin:26px 0 10px}
+.head{margin-bottom:16px}
+.sub{color:var(--mut);font-size:14px;margin:4px 0 0}
+.sub::first-letter{text-transform:uppercase}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .grow{flex:1;min-width:0}
-input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:0 0 8px}
-textarea{min-height:90px}
-button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--pri);background:transparent;color:var(--pri);padding:10px 14px;min-height:44px}
-button.p{background:var(--pri);color:var(--onpri)}
-button.d{border-color:var(--bad);color:var(--bad);min-height:36px;padding:6px 10px}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
-.mut{color:var(--mut);font-size:14px}
-.big{font-family:Georgia,serif;font-size:64px;line-height:1;color:var(--ink)}
-.egg{background:var(--acc);color:#2a2000;border-radius:16px;padding:18px;margin-bottom:12px}
-.egg .big{color:#2a2000}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.grid .card{margin:0}
-.num{font-family:Georgia,serif;font-size:28px}
-.item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.mut{color:var(--mut);font-size:14px;line-height:1.45}
+.empty{color:var(--mut);font-size:14.5px;margin:0;padding:6px 0}
+.foot{color:var(--mut);font-size:12.5px;text-align:center;margin:18px 4px 6px;line-height:1.5}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px;min-height:48px}
+input[type="search"]{-webkit-appearance:none;appearance:none}
+textarea{min-height:96px;resize:vertical}
+::placeholder{color:var(--mut);opacity:1}
+button{font:inherit;font-weight:600;cursor:pointer;touch-action:manipulation;border-radius:12px;border:1.5px solid var(--pri);background:transparent;color:var(--pri);padding:11px 16px;min-height:46px;transition:transform .08s ease,background-color .15s ease}
+button:active{transform:scale(.97)}
+button.p{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+button.d{border-color:transparent;background:transparent;color:var(--bad);min-height:36px;padding:6px 8px;font-size:14px}
+button.wide{width:100%}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+button.p:focus-visible,.panel-egg button:focus-visible{outline-color:var(--ink)}
+.panel-egg{position:relative;overflow:hidden;display:block;background:var(--acc);color:var(--acc-ink);border-radius:20px;padding:18px 20px 16px;margin-bottom:12px;box-shadow:0 14px 26px -16px rgba(120,84,10,.65)}
+button.hero{width:100%;min-height:0;border:0;font:inherit;text-align:left}
+.egg-lbl{display:block;font-size:14px;font-weight:600;opacity:.85}
+.egg-num{display:block;font-size:72px;font-weight:700;line-height:.95;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:2px 0 6px}
+.egg-go{display:block;font-size:13px;font-weight:600;opacity:.8}
+.egg-art{position:absolute;right:10px;top:50%;width:104px;height:104px;transform:translateY(-50%) rotate(12deg);opacity:.15;pointer-events:none}
+.ledger{padding:4px 16px}
+.lrow{display:flex;align-items:center;gap:12px;padding:12px 0}
+.lrow+.lrow{border-top:1px solid var(--line)}
+.lico{width:34px;height:34px;border-radius:10px;background:var(--pri-soft);color:var(--pri);display:grid;place-items:center;flex:none}
+.lico svg{width:19px;height:19px}
+.lname{flex:1;font-size:15px;min-width:0}
+.lval{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--pri)}
+.neg{color:var(--bad)}
+.num{font-size:clamp(20px,5.4vw,26px);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.grid .card{margin:0;padding:14px}
+.big{font-size:64px;font-weight:700;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:12px}
+.stepper .big{flex:1;text-align:center;color:inherit}
+.stp{flex:none;width:54px;height:54px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;font-size:26px;line-height:1}
+.stp.on-egg{border-color:var(--acc-ink);color:var(--acc-ink)}
+.stp.on-egg.solid{background:var(--acc-ink);color:var(--acc);border-color:var(--acc-ink)}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
 .item:first-child{border-top:0}
-.pos{color:var(--pri)}.neg{color:var(--bad)}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
-nav button{flex:1;border:0;border-radius:0;color:var(--mut);padding:10px 2px;font-size:13px;min-height:56px}
-nav button[aria-current="true"]{color:var(--pri);font-weight:700;box-shadow:inset 0 3px 0 var(--acc)}
-.ficha summary{cursor:pointer;font-weight:600;padding:6px 0}
-.ficha ul{margin:6px 0 4px 18px;padding:0}
-.chk{width:26px;height:26px;margin:0;accent-color:var(--pri)}
+.it-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{font-size:12px;font-weight:600;color:var(--pri);background:var(--pri-soft);padding:2px 9px;border-radius:999px;white-space:nowrap}
+.amt{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.frow{display:flex;gap:10px}
+.frow select{flex:1;min-width:0}
+.frow input[type="number"]{width:92px;flex:none;text-align:center;text-align-last:center}
+.frow input[type="time"]{width:142px;flex:none}
+.frow input,.frow select{margin-bottom:10px}
+#qs{background:var(--card);border-color:transparent;box-shadow:var(--shadow);margin-bottom:12px}
+.chk{width:26px;height:26px;margin:0;accent-color:var(--pri);flex:none}
 .done{text-decoration:line-through;color:var(--mut)}
-button{touch-action:manipulation}
-.aviso{background:var(--acc);color:#2a2000;padding:12px 16px;font-size:14px;line-height:1.4}
+.tval{font-variant-numeric:tabular-nums}
+details.fold>summary,.ficha>summary{list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer;min-height:44px}
+details.fold>summary::-webkit-details-marker,.ficha>summary::-webkit-details-marker{display:none}
+.fold-t{flex:1;font-weight:600;font-size:15.5px}
+.chev{width:20px;height:20px;color:var(--mut);flex:none;transition:transform .18s ease}
+.fold[open]>summary .chev,.ficha[open]>summary .chev{transform:rotate(180deg)}
+.fold-body{padding-top:12px}
+.ficha{padding:14px 16px}
+.ficha-t{flex:1;font-weight:700;font-size:15.5px;line-height:1.3}
+.ficha ul{margin:8px 0 2px 20px;padding:0}
+.ficha li{margin:0 0 6px;font-size:15px;line-height:1.5}
+.ficha li::marker{color:var(--pri)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);display:flex;gap:2px;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 24px -20px rgba(34,39,26,.6)}
+nav button{flex:1;min-width:0;border:0;border-radius:12px;background:transparent;color:var(--mut);padding:6px 1px;font-size:11px;font-weight:600;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;letter-spacing:.01em}
+nav button svg{width:23px;height:23px;flex:none}
+nav button[aria-current="true"]{color:var(--pri);background:var(--pri-soft)}
+.aviso{background:var(--acc);color:var(--acc-ink);padding:12px 16px;font-size:14px;line-height:1.45}
 .aviso[hidden]{display:none}
 .aviso.err{background:var(--bad);color:#fff}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
@@ -65,7 +116,7 @@ button{touch-action:manipulation}
 var K='granja-v1',S={};
 try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
 S=Object.assign({animales:[],gallinas:0,huevos:{},mov:[],tareas:[],hechas:{},persistente:false},S);
-var tab='inicio',pend=null,q='';
+var tab='inicio',pend=null,q='',respOpen=false;
 var instalada=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
 var esIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function save(){
@@ -73,25 +124,60 @@ function save(){
   catch(e){var el=$('err');if(el){el.textContent='No se pudo guardar en este teléfono. Genera un respaldo.';el.hidden=false}}
 }
 function hoy(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function fechaHoy(){try{return new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'})}catch(e){return hoy()}}
+function fechaCorta(k){
+  if(k===hoy())return 'Hoy';
+  var d=new Date();d.setDate(d.getDate()-1);
+  var ay=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  if(k===ay)return 'Ayer';
+  var p=k.split('-');
+  try{return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'})}catch(e){return k}
+}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function $(i){return document.getElementById(i)}
 function money(n){return '$'+Number(n).toLocaleString('es',{maximumFractionDigits:2})}
+var ICO={
+  inicio:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5.5h4V20"/>',
+  animales:'<circle cx="6" cy="10" r="1.7"/><circle cx="10.5" cy="6.3" r="1.7"/><circle cx="15.5" cy="6.3" r="1.7"/><circle cx="19" cy="10" r="1.7"/><path d="M8.2 15.9c1.1-1.4 2.3-2.1 3.8-2.1s2.7.7 3.8 2.1c1 1.3 1.4 2.5 1 3.5-.4 1-1.6 1.5-3 1.1-1.2-.4-2.4-.4-3.6 0-1.4.4-2.6-.1-3-1.1-.4-1 0-2.2 1-3.5z"/>',
+  gallinas:'<path d="M12 3.5c2.8 0 5.5 4.4 5.5 8.9a5.5 5.5 0 0 1-11 0C6.5 7.9 9.2 3.5 12 3.5z"/>',
+  dinero:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M14.6 9.6c-.5-.8-1.5-1.3-2.6-1.3-1.4 0-2.5.8-2.5 2s1.1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1.1 0-2.1-.5-2.6-1.3"/>',
+  horarios:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',
+  guia:'<path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5z"/><path d="M12 6.5v13"/>',
+  respaldo:'<path d="M12 3v11"/><path d="m8 10 4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>'
+};
+function ico(n){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICO[n]||'')+'</svg>'}
+function chev(){return '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'}
 var TABS=[['inicio','Inicio'],['animales','Animales'],['gallinas','Gallinas'],['dinero','Dinero'],['horarios','Horarios'],['guia','Guía']];
 function go(t){tab=t;pend=null;render();window.scrollTo(0,0)}
 function del(arr,i){var k=arr+i;if(pend!==k){pend=k;render();return}pend=null;S[arr].splice(i,1);save();render()}
 function delBtn(arr,i){return '<button class="d" onclick="del(\''+arr+'\','+i+')">'+(pend===arr+i?'¿Seguro?':'Quitar')+'</button>'}
+function head(t,s){return '<header class="head"><h1>'+t+'</h1><p class="sub">'+s+'</p></header>'}
 
 function vInicio(){
   var h=S.huevos[hoy()]||0,m=hoy().slice(0,7),bal=0;
   S.mov.forEach(function(x){if(x.f.slice(0,7)===m)bal+=x.t==='i'?x.m:-x.m});
   var pe=S.tareas.filter(function(t){return !(S.hechas[hoy()]||{})[t.id]}).length;
-  return '<h1>Mi granja</h1><div class="egg"><div class="mut" style="color:#2a2000">Huevos hoy</div><div class="big">'+h+'</div></div>'+
-  '<div class="grid"><div class="card"><div class="mut">Gallinas</div><div class="num">'+S.gallinas+'</div></div>'+
-  '<div class="card"><div class="mut">Animales anotados</div><div class="num">'+S.animales.length+'</div></div>'+
-  '<div class="card"><div class="mut">Balance del mes</div><div class="num '+(bal<0?'neg':'pos')+'">'+money(bal)+'</div></div>'+
-  '<div class="card"><div class="mut">Tareas pendientes hoy</div><div class="num">'+pe+'</div></div></div>'+
-  '<h2>Respaldo</h2><div class="card"><p class="mut" style="margin-top:0">Los datos viven solo en este teléfono. Genera el respaldo, guarda el texto (por ejemplo en una nota) y pégalo aquí para restaurarlo.</p>'+
-  '<textarea id="bk" placeholder="Aquí aparece o se pega el respaldo"></textarea><div class="row"><button class="p" onclick="expo()">Compartir respaldo</button><button onclick="impo()">Restaurar</button></div><div id="bm" class="mut" role="status"></div><div id="pm" class="mut" style="margin-top:6px">'+persistTxt()+'</div></div>'
+  return '<header class="head"><h1>Mi granja</h1><p class="sub">'+fechaHoy()+'</p></header>'+
+  '<button class="panel-egg hero" onclick="go(\'gallinas\')">'+
+    '<span class="egg-lbl">Huevos hoy</span>'+
+    '<span class="egg-num">'+h+'</span>'+
+    '<span class="egg-go">Anotar en Gallinas <span aria-hidden="true">→</span></span>'+
+    '<svg class="egg-art" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">'+ICO.gallinas+'</svg>'+
+  '</button>'+
+  '<div class="card ledger">'+
+    '<div class="lrow"><span class="lico">'+ico('gallinas')+'</span><span class="lname">Gallinas</span><b class="lval">'+S.gallinas+'</b></div>'+
+    '<div class="lrow"><span class="lico">'+ico('animales')+'</span><span class="lname">Animales anotados</span><b class="lval">'+S.animales.length+'</b></div>'+
+    '<div class="lrow"><span class="lico">'+ico('dinero')+'</span><span class="lname">Balance del mes</span><b class="lval '+(bal<0?'neg':'pos')+'">'+money(bal)+'</b></div>'+
+    '<div class="lrow"><span class="lico">'+ico('horarios')+'</span><span class="lname">Tareas pendientes hoy</span><b class="lval">'+pe+'</b></div>'+
+  '</div>'+
+  '<details class="card fold" id="resp" ontoggle="respOpen=this.open"'+(respOpen?' open':'')+'>'+
+    '<summary><span class="lico">'+ico('respaldo')+'</span><span class="fold-t">Respaldo de datos</span>'+chev()+'</summary>'+
+    '<div class="fold-body"><p class="mut" style="margin:0 0 10px">Los datos viven solo en este teléfono. Comparte el respaldo (WhatsApp, Notas, AirDrop) y pégalo aquí para restaurarlo.</p>'+
+    '<textarea id="bk" placeholder="Aquí aparece o se pega el respaldo" aria-label="Respaldo"></textarea>'+
+    '<div class="row"><button class="p grow" onclick="expo()">Compartir respaldo</button><button onclick="impo()">Restaurar</button></div>'+
+    '<div id="bm" class="mut" role="status"></div><div id="pm" class="mut">'+persistTxt()+'</div></div>'+
+  '</details>'+
+  '<p class="foot">Funciona sin internet · Tus datos quedan en este teléfono</p>';
 }
 function persistTxt(){
   if(!instalada)return '';
@@ -100,16 +186,17 @@ function persistTxt(){
 function expo(){
   var t=JSON.stringify(S),ta=$('bk'),msg=$('bm');
   if(ta)ta.value=t;
+  function di(s){if(msg)msg.textContent=s}
   if(navigator.share){
     navigator.share({title:'Respaldo Mi granja',text:t})
-      .then(function(){msg.textContent='Respaldo compartido.'})
+      .then(function(){di('Respaldo compartido.')})
       .catch(function(e){if(e&&e.name==='AbortError')return;copiar(t,msg)});
   }else copiar(t,msg);
 }
 function copiar(t,msg){
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(t)
-      .then(function(){msg.textContent='Respaldo copiado al portapapeles.'})
+      .then(function(){if(msg)msg.textContent='Respaldo copiado al portapapeles.'})
       .catch(function(){copiarLegacy(t,msg)});
   }else copiarLegacy(t,msg);
 }
@@ -117,21 +204,22 @@ function copiarLegacy(t,msg){
   var ta=$('bk');if(!ta)return;
   ta.value=t;ta.focus();ta.select();
   var ok=false;try{ok=document.execCommand('copy')}catch(e){}
-  msg.textContent=ok?'Respaldo copiado al portapapeles.':'Respaldo generado. Copia el texto de la caja.';
+  if(msg)msg.textContent=ok?'Respaldo copiado al portapapeles.':'Respaldo generado. Copia el texto de la caja.';
 }
-function impo(){var t=$('bk').value.trim();try{var o=JSON.parse(t);if(!o||typeof o!=='object'||!Array.isArray(o.animales))throw 0;S=Object.assign({animales:[],gallinas:0,huevos:{},mov:[],tareas:[],hechas:{}},o);save();render();$('bm').textContent='Datos restaurados.'}catch(e){$('bm').textContent='Ese texto no es un respaldo válido.'}}
+function impo(){var t=$('bk').value.trim();try{var o=JSON.parse(t);if(!o||typeof o!=='object'||!Array.isArray(o.animales))throw 0;S=Object.assign({animales:[],gallinas:0,huevos:{},mov:[],tareas:[],hechas:{},persistente:false},o);save();respOpen=true;render();$('bm').textContent='Datos restaurados.'}catch(e){$('bm').textContent='Ese texto no es un respaldo válido.'}}
 
 function vAnimales(){
-  var l=S.animales.map(function(a,i){return '<div class="item"><div><b>'+esc(a.n)+'</b> <span class="mut">'+esc(a.e)+(a.c>1?' · '+a.c+' animales':'')+'</span>'+(a.o?'<div class="mut">'+esc(a.o)+'</div>':'')+'</div>'+delBtn('animales',i)+'</div>'}).join('')||'<p class="mut">Aún no hay animales. Agrega el primero arriba.</p>';
-  return '<h1>Animales</h1><div class="card"><select id="ae"><option>Vaca</option><option>Cerdo</option><option>Otro</option></select><input id="an" placeholder="Nombre, arete o lote"><input id="ac" type="number" min="1" value="1" inputmode="numeric" aria-label="Cantidad"><input id="ao" placeholder="Nota (vacuna, parto esperado…)"><button class="p" onclick="addA()">Agregar animal</button></div><div class="card">'+l+'</div>'
+  var l=S.animales.map(function(a,i){return '<div class="item"><div class="grow"><div class="it-top"><b>'+esc(a.n)+'</b><span class="chip">'+esc(a.e)+(a.c>1?' · '+a.c+' animales':'')+'</span></div>'+(a.o?'<div class="mut">'+esc(a.o)+'</div>':'')+'</div>'+delBtn('animales',i)+'</div>'}).join('')||'<p class="empty">Aún no hay animales. Agrega el primero arriba.</p>';
+  return head('Animales','Vacas, cerdos y otros')+'<div class="card"><div class="frow"><select id="ae" aria-label="Especie"><option>Vaca</option><option>Cerdo</option><option>Otro</option></select><input id="ac" type="number" min="1" value="1" inputmode="numeric" aria-label="Cantidad"></div><input id="an" placeholder="Nombre, arete o lote" aria-label="Nombre, arete o lote"><input id="ao" placeholder="Nota (vacuna, parto esperado…)" aria-label="Nota"><button class="p wide" onclick="addA()">Agregar animal</button></div><div class="card">'+l+'</div>'
 }
 function addA(){var n=$('an').value.trim();if(!n){$('an').focus();return}S.animales.push({e:$('ae').value,n:n,c:Math.max(1,parseInt($('ac').value)||1),o:$('ao').value.trim()});save();render()}
 
 function vGallinas(){
   var h=S.huevos[hoy()]||0,ks=Object.keys(S.huevos).sort().reverse().slice(0,7);
-  return '<h1>Gallinas</h1><div class="card"><div class="mut">Gallinas</div><div class="row"><button onclick="gal(-1)" aria-label="Quitar una gallina">−</button><div class="big grow" style="text-align:center">'+S.gallinas+'</div><button class="p" onclick="gal(1)" aria-label="Agregar una gallina">+</button></div></div>'+
-  '<div class="egg"><div style="color:#2a2000">Huevos de hoy</div><div class="row"><button onclick="hue(-1)" style="color:#2a2000;border-color:#2a2000" aria-label="Quitar un huevo">−</button><div class="big grow" style="text-align:center">'+h+'</div><button onclick="hue(1)" style="background:#2a2000;color:#fff;border-color:#2a2000" aria-label="Sumar un huevo">+</button></div></div>'+
-  '<h2>Últimos días</h2><div class="card">'+(ks.map(function(k){return '<div class="item"><span>'+k+'</span><b>'+S.huevos[k]+' huevos</b></div>'}).join('')||'<p class="mut">Todavía no hay registros.</p>')+'</div>'
+  return head('Gallinas','Contador de gallinas y huevos')+
+  '<div class="card"><div class="mut">Gallinas</div><div class="stepper"><button class="stp" onclick="gal(-1)" aria-label="Quitar una gallina">−</button><div class="big">'+S.gallinas+'</div><button class="p stp" onclick="gal(1)" aria-label="Agregar una gallina">+</button></div></div>'+
+  '<div class="panel-egg"><div class="egg-lbl">Huevos de hoy</div><div class="stepper"><button class="stp on-egg" onclick="hue(-1)" aria-label="Quitar un huevo">−</button><div class="big">'+h+'</div><button class="stp on-egg solid" onclick="hue(1)" aria-label="Sumar un huevo">+</button></div></div>'+
+  '<h2>Últimos días</h2><div class="card">'+(ks.map(function(k){return '<div class="item"><span>'+esc(fechaCorta(k))+'</span><span class="amt">'+S.huevos[k]+' <span class="mut" style="font-family:system-ui,sans-serif;font-weight:400">huevos</span></span></div>'}).join('')||'<p class="empty">Todavía no hay registros.</p>')+'</div>'
 }
 function gal(d){S.gallinas=Math.max(0,S.gallinas+d);save();render()}
 function hue(d){var k=hoy();S.huevos[k]=Math.max(0,(S.huevos[k]||0)+d);save();render()}
@@ -139,16 +227,16 @@ function hue(d){var k=hoy();S.huevos[k]=Math.max(0,(S.huevos[k]||0)+d);save();re
 function vDinero(){
   var i=0,g=0;S.mov.forEach(function(x){if(x.t==='i')i+=x.m;else g+=x.m});
   var ord=S.mov.map(function(x,j){return{x:x,j:j}}).sort(function(a,b){return a.x.f<b.x.f?1:-1});
-  var l=ord.map(function(o){var x=o.x;return '<div class="item"><div><b>'+esc(x.c)+'</b><div class="mut">'+x.f+'</div></div><div class="row"><b class="'+(x.t==='i'?'pos':'neg')+'">'+(x.t==='i'?'+':'−')+money(x.m)+'</b>'+delBtn('mov',o.j)+'</div></div>'}).join('')||'<p class="mut">Sin movimientos todavía.</p>';
-  return '<h1>Dinero</h1><div class="grid"><div class="card"><div class="mut">Ingresos</div><div class="num pos">'+money(i)+'</div></div><div class="card"><div class="mut">Gastos</div><div class="num neg">'+money(g)+'</div></div></div>'+
-  '<h2>Nuevo movimiento</h2><div class="card"><select id="mt"><option value="g">Gasto</option><option value="i">Ingreso</option></select><input id="mc" placeholder="Concepto (alimento, venta de cerdo…)"><input id="mm" type="number" min="0" step="any" inputmode="decimal" placeholder="Monto"><button class="p" onclick="addM()">Guardar movimiento</button></div><div class="card">'+l+'</div>'
+  var l=ord.map(function(o){var x=o.x;return '<div class="item"><div class="grow"><b>'+esc(x.c)+'</b><div class="mut">'+esc(fechaCorta(x.f))+'</div></div><div class="row" style="flex-wrap:nowrap"><b class="amt '+(x.t==='i'?'pos':'neg')+'">'+(x.t==='i'?'+':'−')+money(x.m)+'</b>'+delBtn('mov',o.j)+'</div></div>'}).join('')||'<p class="empty">Sin movimientos todavía.</p>';
+  return head('Dinero','Ingresos y gastos')+'<div class="grid"><div class="card"><div class="mut">Ingresos</div><div class="num pos">'+money(i)+'</div></div><div class="card"><div class="mut">Gastos</div><div class="num neg">'+money(g)+'</div></div></div>'+
+  '<h2>Nuevo movimiento</h2><div class="card"><div class="frow"><select id="mt" aria-label="Tipo de movimiento"><option value="g">Gasto</option><option value="i">Ingreso</option></select><input id="mm" type="number" min="0" step="any" inputmode="decimal" placeholder="Monto" aria-label="Monto"></div><input id="mc" placeholder="Concepto (alimento, venta de cerdo…)" aria-label="Concepto"><button class="p wide" onclick="addM()">Guardar movimiento</button></div><div class="card">'+l+'</div>'
 }
 function addM(){var c=$('mc').value.trim(),m=parseFloat($('mm').value);if(!c||!(m>0)){(c?$('mm'):$('mc')).focus();return}S.mov.push({t:$('mt').value,c:c,m:m,f:hoy()});save();render()}
 
 function vHorarios(){
   var hc=S.hechas[hoy()]||{},ord=S.tareas.slice().sort(function(a,b){return a.h<b.h?-1:1});
-  var l=ord.map(function(t){var i=S.tareas.indexOf(t),d=!!hc[t.id];return '<div class="item"><label class="row grow" style="flex-wrap:nowrap"><input class="chk" type="checkbox" '+(d?'checked ':'')+'onchange="tog('+t.id+')"><span class="'+(d?'done':'')+'"><b>'+esc(t.h)+'</b> '+esc(t.x)+'</span></label>'+delBtn('tareas',i)+'</div>'}).join('')||'<p class="mut">Agrega las tareas que se repiten cada día.</p>';
-  return '<h1>Horarios</h1><div class="card"><input id="th" type="time" value="06:00" aria-label="Hora"><input id="tx" placeholder="Tarea (ordeño, dar de comer…)"><button class="p" onclick="addT()">Agregar tarea diaria</button></div><div class="card"><div class="mut" style="margin-bottom:6px">Hoy · se reinicia cada día</div>'+l+'</div>'
+  var l=ord.map(function(t){var i=S.tareas.indexOf(t),d=!!hc[t.id];return '<div class="item"><label class="row grow" style="flex-wrap:nowrap;cursor:pointer"><input class="chk" type="checkbox" '+(d?'checked ':'')+'onchange="tog('+t.id+')"><span class="'+(d?'done':'')+'"><b class="tval">'+esc(t.h)+'</b> '+esc(t.x)+'</span></label>'+delBtn('tareas',i)+'</div>'}).join('')||'<p class="empty">Agrega las tareas que se repiten cada día.</p>';
+  return head('Horarios','Tareas que se repiten cada día')+'<div class="card"><div class="frow"><input id="th" type="time" value="06:00" aria-label="Hora"><input id="tx" placeholder="Tarea (ordeño, dar de comer…)" aria-label="Tarea"></div><button class="p wide" onclick="addT()">Agregar tarea diaria</button></div><h2>Hoy</h2><div class="card"><div class="mut" style="margin-bottom:2px">Se reinicia cada día</div>'+l+'</div>'
 }
 function addT(){var x=$('tx').value.trim();if(!x){$('tx').focus();return}S.tareas.push({id:Date.now(),h:$('th').value||'00:00',x:x});save();render()}
 function tog(id){var k=hoy();S.hechas[k]=S.hechas[k]||{};S.hechas[k][id]=!S.hechas[k][id];save();render()}
@@ -165,15 +253,15 @@ var FICHAS=[
 ];
 function vGuia(){
   var s=q.toLowerCase(),r=FICHAS.filter(function(f){return !s||(f[0]+' '+f[1]+' '+f[2].join(' ')).toLowerCase().indexOf(s)>-1});
-  var l=r.map(function(f){return '<details class="card ficha"'+(s?' open':'')+'><summary>'+esc(f[0])+': '+esc(f[1])+'</summary><ul>'+f[2].map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></details>'}).join('')||'<p class="mut">No hay fichas con esa palabra.</p>';
-  return '<h1>Guía</h1><input id="qs" type="search" placeholder="Buscar: parto, diarrea, agua…" value="'+esc(q)+'" oninput="q=this.value;lg()"><div id="gl">'+l+'</div><p class="mut">Son datos generales. Las vacunas y los tratamientos dependen de la zona: consulta a un veterinario.</p>'
+  var l=r.map(function(f){return '<details class="card ficha"'+(s?' open':'')+'><summary><span class="chip">'+esc(f[0])+'</span><span class="ficha-t">'+esc(f[1])+'</span>'+chev()+'</summary><ul>'+f[2].map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></details>'}).join('')||'<p class="empty">No hay fichas con esa palabra.</p>';
+  return head('Guía','Fichas para consultar sin internet')+'<input id="qs" type="search" placeholder="Buscar: parto, diarrea, agua…" aria-label="Buscar en la guía" value="'+esc(q)+'" oninput="q=this.value;lg()"><div id="gl">'+l+'</div><p class="foot">Son datos generales. Las vacunas y los tratamientos dependen de la zona: consulta a un veterinario.</p>'
 }
 function lg(){var p=document.activeElement===$('qs');var pos=p?$('qs').selectionStart:0;render();if(p){var e=$('qs');e.focus();e.setSelectionRange(pos,pos)}}
 
 function render(){
   var vs={inicio:vInicio,animales:vAnimales,gallinas:vGallinas,dinero:vDinero,horarios:vHorarios,guia:vGuia};
   $('v').innerHTML=vs[tab]();
-  $('nav').innerHTML=TABS.map(function(t){return '<button onclick="go(\''+t[0]+'\')"'+(t[0]===tab?' aria-current="true"':'')+'>'+t[1]+'</button>'}).join('');
+  $('nav').innerHTML=TABS.map(function(t){return '<button onclick="go(\''+t[0]+'\')"'+(t[0]===tab?' aria-current="true"':'')+'>'+ico(t[0])+'<span>'+t[1]+'</span></button>'}).join('');
 }
 function pintarAviso(){
   var a=$('aviso');

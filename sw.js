@@ -1,8 +1,9 @@
-const CACHE = 'granja-v1';
+const CACHE = 'granja-v2';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './fonts/bitter-latin.woff2',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
